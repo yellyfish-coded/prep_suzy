@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -24,6 +23,17 @@ const WARNINGS: Record<string, string> = {
   little_text_found:
     "Very little text was found. The file may be a scan or an image. Add your details manually below.",
 };
+
+// The resume reader uses the same names (SKILL_CATALOG in backend/app/ai/heuristic.py).
+const SKILL_CATEGORIES = [
+  "Programming languages",
+  "Web and frameworks",
+  "Databases",
+  "Tools and platforms",
+  "Data and AI",
+  "Core concepts",
+  "Soft skills",
+];
 
 const SECTIONS: { key: keyof Analysis; label: string }[] = [
   { key: "skills", label: "Skills" },
@@ -284,7 +294,7 @@ function ResumeDetailContent() {
                     items={draft.skills}
                     fields={[
                       { key: "name", label: "Skill" },
-                      { key: "category", label: "Category" },
+                      { key: "category", label: "Category", options: SKILL_CATEGORIES },
                     ]}
                     onChange={(items) => update("skills", items as Skill[])}
                     addLabel="Add skill"
@@ -312,6 +322,7 @@ function ResumeDetailContent() {
                     fields={[
                       { key: "company", label: "Company or organisation" },
                       { key: "role", label: "Role" },
+                      { key: "dates", label: "Date" },
                       { key: "description", label: "Description", multiline: true },
                     ]}
                     onChange={(items) => update("experiences", items as Experience[])}
@@ -327,6 +338,8 @@ function ResumeDetailContent() {
                       { key: "institution", label: "Institution" },
                       { key: "degree", label: "Degree" },
                       { key: "field", label: "Field of study" },
+                      { key: "grade", label: "Grade or marks" },
+                      { key: "dates", label: "Date" },
                     ]}
                     onChange={(items) => update("education", items as Education[])}
                     addLabel="Add education"
@@ -392,4 +405,4 @@ export default function ResumeDetailPage() {
       <ResumeDetailContent />
     </Suspense>
   );
-}
+}

@@ -2,7 +2,10 @@
 
 import { card, field, label, secondaryButton } from "@/components/ui";
 
-type Field = { key: string; label: string; multiline?: boolean };
+// With options, the field is a dropdown that ends in "Others", which opens a box to type in.
+type Field = { key: string; label: string; multiline?: boolean; options?: string[] };
+
+const OTHERS = "Others";
 
 type Props = {
   title: string;
@@ -14,6 +17,9 @@ type Props = {
 };
 
 export default function FieldList({ title, items, fields, onChange, addLabel, max }: Props) {
+  // A dropdown can grow a second box, so line those rows up from the top.
+  const hasOptions = fields.some((f) => f.options);
+
   function update(index: number, key: string, value: string) {
     onChange(items.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
   }
@@ -34,7 +40,7 @@ export default function FieldList({ title, items, fields, onChange, addLabel, ma
 
       <div className="space-y-4">
         {items.map((item, i) => (
-          <div key={i} className={`${card} flex flex-wrap items-end gap-3.5 px-5 py-4`}>
+          <div key={i} className={`${card} flex flex-wrap ${hasOptions ? "items-start" : "items-end"} gap-3.5 px-5 py-4`}>
             {fields.map((f) => {
               const id = `${title}-${i}-${f.key}`;
               return (
@@ -49,6 +55,14 @@ export default function FieldList({ title, items, fields, onChange, addLabel, ma
                       value={item[f.key] ?? ""}
                       onChange={(e) => update(i, f.key, e.target.value)}
                       className={`${field} block`}
+                    />
+                  ) : f.options ? (
+                    <ChoiceOrText
+                      id={id}
+                      name={f.label}
+                      options={f.options}
+                      value={item[f.key] ?? ""}
+                      onChange={(value) => update(i, f.key, value)}
                     />
                   ) : (
                     <input
@@ -65,7 +79,7 @@ export default function FieldList({ title, items, fields, onChange, addLabel, ma
               type="button"
               onClick={() => remove(i)}
               aria-label={`Remove ${item[fields[0].key] || "empty entry"}`}
-              className="min-h-12 px-2 font-semibold text-bad hover:underline"
+              className={`min-h-12 px-2 font-semibold text-bad hover:underline ${hasOptions ? "sm:mt-7" : ""}`}
             >
               Remove
             </button>
@@ -79,5 +93,49 @@ export default function FieldList({ title, items, fields, onChange, addLabel, ma
         </button>
       )}
     </section>
+  );
+}
+
+type ChoiceProps = {
+  id: string;
+  name: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+};
+
+function ChoiceOrText({ id, name, options, value, onChange }: ChoiceProps) {
+  // Anything that is not in the list, including "Others" itself, is the user's own text.
+  const isOther = value !== "" && !options.includes(value);
+
+  return (
+    <>
+      <select
+        id={id}
+        value={isOther ? OTHERS : value}
+        onChange={(e) => onChange(e.target.value)}
+        className={field}
+      >
+        <option value="" disabled>
+          Choose one
+        </option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+        <option value={OTHERS}>{OTHERS}</option>
+      </select>
+      {isOther && (
+        <input
+          aria-label={`Type your own ${name.toLowerCase()}`}
+          placeholder={`Type your own ${name.toLowerCase()}`}
+          maxLength={50}
+          value={value === OTHERS ? "" : value}
+          onChange={(e) => onChange(e.target.value || OTHERS)}
+          className={`${field} mt-2.5`}
+        />
+      )}
+    </>
   );
 }

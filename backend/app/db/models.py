@@ -114,6 +114,7 @@ class ResumeExperience(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     company: Mapped[str] = mapped_column(String(150), nullable=False)
     role: Mapped[str] = mapped_column(String(150), nullable=False, default="", server_default="")
+    dates: Mapped[str] = mapped_column(String(60), nullable=False, default="", server_default="")
     description: Mapped[str] = mapped_column(String(1500), nullable=False, default="", server_default="")
     source_type: Mapped[str] = mapped_column(
         String(20), nullable=False, default="ai_extracted", server_default="ai_extracted"
@@ -138,6 +139,8 @@ class ResumeEducation(Base):
     institution: Mapped[str] = mapped_column(String(150), nullable=False)
     degree: Mapped[str] = mapped_column(String(150), nullable=False, default="", server_default="")
     field: Mapped[str] = mapped_column(String(150), nullable=False, default="", server_default="")
+    grade: Mapped[str] = mapped_column(String(60), nullable=False, default="", server_default="")
+    dates: Mapped[str] = mapped_column(String(60), nullable=False, default="", server_default="")
     source_type: Mapped[str] = mapped_column(
         String(20), nullable=False, default="ai_extracted", server_default="ai_extracted"
     )
@@ -214,4 +217,4 @@ class InterviewPreference(Base):
     answer_mode: Mapped[str] = mapped_column(String(10), nullable=False, default="mcq", server_default="mcq")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
-    )
+    )

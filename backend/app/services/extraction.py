@@ -5,6 +5,7 @@ import pymupdf
 from docx import Document
 
 from app.core.config import settings
+from app.services.layout import docx_lines, pdf_lines
 
 
 def extract_text(data: bytes, file_type: str) -> tuple[str, list[str]]:
@@ -24,16 +25,11 @@ def extract_text(data: bytes, file_type: str) -> tuple[str, list[str]]:
 
 def _pdf_text(data: bytes) -> str:
     with pymupdf.open(stream=data, filetype="pdf") as doc:
-        return "\n".join(page.get_text() for page in doc)
+        return "\n".join(pdf_lines(doc))
 
 
 def _docx_text(data: bytes) -> str:
-    doc = Document(io.BytesIO(data))
-    parts = [p.text for p in doc.paragraphs]
-    for table in doc.tables:
-        for row in table.rows:
-            parts.append(" | ".join(cell.text.strip() for cell in row.cells))
-    return "\n".join(parts)
+    return "\n".join(docx_lines(Document(io.BytesIO(data))))
 
 
 def _clean(text: str) -> str:

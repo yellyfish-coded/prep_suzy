@@ -33,8 +33,14 @@ export type Resume = {
 
 export type Skill = { name: string; category: string; evidence: string };
 export type Project = { name: string; description: string; technologies: string };
-export type Experience = { company: string; role: string; description: string };
-export type Education = { institution: string; degree: string; field: string };
+export type Experience = { company: string; role: string; dates: string; description: string };
+export type Education = {
+  institution: string;
+  degree: string;
+  field: string;
+  grade: string;
+  dates: string;
+};
 
 export type Analysis = {
   skills: Skill[];
@@ -156,4 +162,4 @@ export const api = {
   getPreferences: () => request<PreferencesOut>("/preferences"),
   savePreferences: (data: Preferences) =>
     request<PreferencesOut>("/preferences", { method: "PUT", body: JSON.stringify(data) }),
-};
+};

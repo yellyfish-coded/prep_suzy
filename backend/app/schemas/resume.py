@@ -1,7 +1,18 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+# Category names used before 2027, which are still on resumes saved back then.
+_OLD_CATEGORIES = {
+    "language": "Programming languages",
+    "web": "Web and frameworks",
+    "database": "Databases",
+    "tools": "Tools and platforms",
+    "data": "Data and AI",
+    "concepts": "Core concepts",
+}
 
 
 class _Item(BaseModel):
@@ -13,6 +24,11 @@ class SkillItem(_Item):
     category: str = Field(default="", max_length=50)
     evidence: str = Field(default="", max_length=300)
 
+    @field_validator("category")
+    @classmethod
+    def rename_old_category(cls, value: str) -> str:
+        return _OLD_CATEGORIES.get(value, value)
+
 
 class ProjectItem(_Item):
     name: str = Field(min_length=1, max_length=150)
@@ -23,6 +39,7 @@ class ProjectItem(_Item):
 class ExperienceItem(_Item):
     company: str = Field(min_length=1, max_length=150)
     role: str = Field(default="", max_length=150)
+    dates: str = Field(default="", max_length=60)
     description: str = Field(default="", max_length=1500)
 
 
@@ -30,6 +47,8 @@ class EducationItem(_Item):
     institution: str = Field(min_length=1, max_length=150)
     degree: str = Field(default="", max_length=150)
     field: str = Field(default="", max_length=150)
+    grade: str = Field(default="", max_length=60)
+    dates: str = Field(default="", max_length=60)
 
 
 class ResumeAnalysis(BaseModel):
@@ -58,4 +77,4 @@ class ResumeOut(BaseModel):
     status_message: str | None
     extraction_warnings: list[str]
     created_at: datetime
-    updated_at: datetime
+    updated_at: datetime
